@@ -71,6 +71,8 @@ recursive subroutine merge_recursive_cpu_&
 
   my_pcol = int(my_pcolMPI,kind=c_int)
   call obj%timer%stop("mpi_communication")
+#else
+  my_pcol = 0
 #endif
 
   if (nprocs<=1) then

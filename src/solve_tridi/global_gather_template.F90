@@ -71,6 +71,8 @@ subroutine global_gather_&
   call obj%timer%stop("mpi_communication")
 
 #else
+  np_rows = 1
+  np_cols = 1
 #endif
   if (npc_n==1 .and. np_rows==1) return ! nothing to do
 

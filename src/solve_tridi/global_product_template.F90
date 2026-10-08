@@ -67,6 +67,10 @@ subroutine global_product_&
   np_cols = int(np_colsMPI,kind=c_int)
 
   call obj%timer%stop("mpi_communication")
+#else
+  np_rows = 1
+  my_pcol = 0
+  np_cols = 1
 #endif
 
   if (npc_n==1 .and. np_rows==1) return ! nothing to do
