@@ -62,6 +62,8 @@
 #ifdef WITH_MPI
     call mpi_comm_rank(int(mpi_comm_cols_self,kind=MPI_KIND), my_pcolMPI, mpierr)
     my_pcol = int(my_pcolMPI,kind=c_int)
+#else
+    my_pcol = 0
 #endif
 
 #ifdef SOLVE_TRIDI_GPU_BUILD

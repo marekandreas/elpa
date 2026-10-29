@@ -156,6 +156,7 @@ subroutine transform_columns_cpu_&
 
   call obj%timer%stop("mpi_communication")
 #else
+  my_pcol = 0
 #endif
   pc1 = p_col(col1)
   lc1 = l_col(col1)
