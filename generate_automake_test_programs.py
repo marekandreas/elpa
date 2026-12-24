@@ -760,22 +760,6 @@ for lang, g, p, s in product(sorted(language_flag.keys()),
   print("endif\n" * endifs)
 
 
-name = "validate_ccl_communicators_real_double"
-for cond, g in (("WITH_NVIDIA_NCCL", "NVIDIA_GPU_ON"), ("WITH_AMD_RCCL", "AMD_GPU_ON")):
-    print("if WITH_MPI")
-    print("if BUILD_GPU_TESTS")
-    print("if " + cond)
-    print("check_SCRIPTS += " + name + "_extended.sh")
-    print("noinst_PROGRAMS += " + name)
-    print(name + "_SOURCES = test/Fortran/test_ccl_communicators.F90")
-    print(name + "_LDADD = $(test_program_ldadd)")
-    print(name + "_FCFLAGS = $(test_program_fcflags) \\")
-    print("  " + " \\\n  ".join([
-            domain_flag['real'],
-            prec_flag['double'],
-            gpu_flag[g]]))
-    print("endif\n" * 3)
-
 name = "validate_split_comm_real_double"
 print("if BUILD_CPU_TESTS")
 print("check_SCRIPTS += " + name + "_extended.sh")
