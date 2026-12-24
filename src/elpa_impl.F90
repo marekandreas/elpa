@@ -1734,6 +1734,10 @@ module elpa_impl
       integer                              :: error2, istat, maxThreads, thread
       logical                              :: success
       character(200)                       :: errorMessage
+#if defined(WITH_NVIDIA_NCCL) || defined(WITH_AMD_RCCL) || defined(WITH_ONEAPI_ONECCL)
+      integer                              :: i
+      integer(kind=c_intptr_t)             :: ccl_comms(4)
+#endif
 
 #ifdef USE_FORTRAN2008
       if (present(error)) then
@@ -1851,6 +1855,21 @@ module elpa_impl
 
 #if defined(WITH_NVIDIA_GPU_VERSION) || defined(WITH_AMD_GPU_VERSION) || defined(WITH_OPENMP_OFFLOAD_GPU_VERSION) || defined(WITH_SYCL_GPU_VERSION)
       if (allocated(self%gpu_setup%gpublasHandleArray)) then
+
+#if defined(WITH_NVIDIA_NCCL) || defined(WITH_AMD_RCCL) || defined(WITH_ONEAPI_ONECCL)
+        ! destroy the communicators created in ccl_communicators_template.F90
+        if (self%gpu_setup%useCCL) then
+          ccl_comms = [self%gpu_setup%ccl_comm_all,  self%gpu_setup%ccl_comm_rows, &
+                       self%gpu_setup%ccl_comm_cols, self%gpu_setup%ccl_comm_self]
+          do i = 1, size(ccl_comms)
+            success = ccl_comm_destroy(ccl_comms(i))
+            if (.not. success) then
+              write(error_unit,*) "ELPA: elpa_destroy cannot destroy a ccl communicator"
+            endif
+          enddo
+          self%gpu_setup%useCCL = .false.
+        endif
+#endif
 
 #include "./GPU/handle_destruction_template.F90"
 
